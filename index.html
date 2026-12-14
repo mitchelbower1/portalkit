@@ -261,6 +261,77 @@ button.pair:hover{background:#ffffff09}
 #directory-list [aria-current]{border-color:#9165ce;background:#36284e}
 #directory-list a:hover,#directory-list a:focus-visible{background:#443160;border-color:#bb90fc}
 .sprite{width:36px;height:36px;flex:none;shape-rendering:crispEdges;filter:drop-shadow(0 3px #0f0c1f);display:block}
+header{position:sticky;top:0;z-index:3;background:#100f1bf9;border-color:#383047}
+body{--header-height:78px}
+main :is(input,select,button){scroll-margin-top:calc(var(--header-height) + 16px)}
+#toast{z-index:4}
+.tab-bar{display:flex;flex:1;min-width:0;align-self:stretch}
+#tool-tabs{display:flex;position:relative;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+#tool-tabs::-webkit-scrollbar{display:none}
+#tool-tabs a{
+  position:relative;flex:1 0 76px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:7px;line-height:1.15;text-decoration:none;color:#c5bfd6;font-size:14px;font-weight:650;
+  transition:background-color .14s,color .14s;touch-action:manipulation;
+}
+#tool-tabs .sprite{width:24px;height:24px;filter:drop-shadow(0 2px #090815)}
+#tool-tabs a:hover{background:#ffffff0a;color:white}
+#tool-tabs a:focus-visible{outline-offset:-4px;outline-width:2px}
+#tool-tabs a[aria-selected=true]{
+  color:#f1e5ff;background:linear-gradient(0deg,#7545b74d,transparent 99%);
+}
+#tool-tabs a[aria-selected=true]::after{
+  position:absolute;content:'';inset:auto 4px 0;height:3px;background:#c497ff;
+  box-shadow:0 -2px 14px #b680ff66;
+}
+#tool-tabs a[aria-selected=true] .sprite{filter:drop-shadow(0 0 6px #a570ff58)}
+.scroll-tabs{color:#dbc4ff;flex:0 0 34px;background:#1c192c}
+.scroll-tabs:disabled{opacity:.4}
+.scroll-tabs:hover:enabled{background:#36284d}
+.scroll-tabs:focus-visible{outline-offset:-3px}
+#tabs-back .icon{transform:rotate(90deg)}
+#tabs-next .icon{transform:rotate(-90deg)}
+@media(min-width:1101px){
+  .bar{height:var(--header-height);max-width:1540px;gap:clamp(15px,calc(9vw - 84px),44px);padding:0 clamp(20px,calc(9vw - 79px),65px)}
+  #tool-tabs a{flex-basis:72px}
+  #all-tools,#help span{display:none}
+  .bar nav{gap:12px}
+  #help{width:38px;border-radius:8px}
+  #help:hover{background:#302442}
+  #help .icon{width:21px;height:21px}
+  #saved{white-space:nowrap;padding:0 12px}
+}
+@media(min-width:1101px) and (max-width:1199px){
+  .brand{font-size:31px;gap:8px}
+  .brand svg{width:34px;height:34px}
+  #tool-tabs a{font-size:13px}
+  .bar nav{gap:7px}
+}
+@media(max-width:1100px){
+  body{--header-height:122px}
+  header .bar{display:grid;grid-template-columns:auto minmax(0,1fr);height:auto;padding:0;align-items:stretch}
+  .launcher{padding-left:clamp(12px,3.5vw,36px);height:60px}
+  .bar nav{grid-area:1/2;padding-right:clamp(12px,3.5vw,36px);justify-content:flex-end}
+  .tab-bar{grid-column:1/-1;height:62px;border-top:1px solid #2b273c}
+  #tool-tabs a{font-size:13px;gap:5px}
+  #tool-tabs .sprite{width:21px;height:21px}
+}
+@media(max-width:684px){
+  #tool-tabs a{flex-basis:16.6667%;min-width:74px}
+}
+@media(max-width:524px){
+  #tool-tabs a{flex-basis:20%}
+}
+@media(max-width:444px){
+  #tool-tabs a{flex-basis:25%;min-width:74px}
+}
+@media(max-width:374px){
+  .scroll-tabs{flex-basis:30px}
+  #tool-tabs a{flex-basis:33.3333%}
+}
+@media(max-height:500px){
+  header{position:relative}
+  body{--header-height:0px}
+}
 #tool-guide-content p+p{margin-top:18px}
 
 #workbench{width:min(1020px,92%);max-width:none;padding:clamp(24px,4.5vh,53px) 0 62px}
@@ -357,10 +428,7 @@ fieldset.point{margin:0;padding:12px 15px 16px;border:1px solid #423d58;border-r
   fieldset.point{padding:10px 11px 14px}
 }
 @media(max-width:760px){
-  body:has(#workbench:not([hidden])) header{position:sticky;top:0;z-index:3;background:#100f1b}
-  #workbench :is(input,select,button){scroll-margin-block:75px}
   #workbench .point select{font-size:16px}
-  #toast{z-index:4}
   #workbench{max-width:535px;width:92%}
   .tool-grid{grid-template-columns:100%;gap:23px}
   #directory{padding:23px 18px}
@@ -479,13 +547,19 @@ fieldset.point{margin:0;padding:12px 15px 16px;border:1px solid #423d58;border-r
         <a class="brand" href="#portals" aria-label="PortalKit home"><svg aria-hidden="true"><use href="#portal"/></svg>PortalKit</a>
         <button id="all-tools" class="button" aria-label="All tools" aria-haspopup="dialog"><svg aria-hidden="true" class="icon"><use href="#grid-icon"/></svg><span>All tools</span><svg aria-hidden="true" class="icon caret"><use href="#down"/></svg></button>
       </div>
-      <nav aria-label="Portal tools">
-        <button id="help" class="plain" aria-label="How it works"><svg class="icon" aria-hidden="true"><use href="#book"/></svg><span class="full-help">How it works</span><span class="short-help">Help</span></button>
+      <div class="tab-bar">
+        <button id="tabs-back" class="scroll-tabs" aria-label="Scroll tools left" aria-controls="tool-tabs" hidden><svg class="icon" aria-hidden="true"><use href="#down"/></svg></button>
+        <div id="tool-tabs" role="tablist" aria-label="Minecraft tools"></div>
+        <button id="tabs-next" class="scroll-tabs" aria-label="Scroll tools right" aria-controls="tool-tabs" hidden><svg class="icon" aria-hidden="true"><use href="#down"/></svg></button>
+      </div>
+      <nav aria-label="Help and saved items">
+        <button id="help" class="plain" aria-label="How it works" title="How it works"><svg class="icon" aria-hidden="true"><use href="#book"/></svg><span class="full-help">How it works</span><span class="short-help">Help</span></button>
         <button id="saved" class="button" aria-haspopup="dialog" title="Saved portals and calculations"><svg class="icon" aria-hidden="true"><use href="#bookmark"/></svg><span>Saved</span><span id="count">0</span></button>
       </nav>
     </div>
   </header>
   <main id="home">
+    <div role="tabpanel" id="panel-portals" aria-labelledby="tab-portals">
     <div class="intro">
       <div class="edition">
         <div class="chooser" role="radiogroup" aria-label="Minecraft edition">
@@ -551,6 +625,7 @@ fieldset.point{margin:0;padding:12px 15px 16px;border:1px solid #423d58;border-r
       <span class="height">Y stays the same</span>
     </div>
     <p class="note"><span id="rounded" hidden>Fractional X and Z values round down. </span><span id="search" aria-live="polite"></span></p>
+    </div>
   </main>
   <main hidden id="workbench" aria-label="Minecraft tools"></main>
   <dialog id="directory" aria-labelledby="directory-title">
@@ -1978,11 +2053,16 @@ const portalHome={id:'portals',title:'Nether Portal Calculator',icon:'portal',hi
 const originalTitle=document.title;
 const directory=find('directory');
 const menu=find('directory-list');
+const toolTabs=find('tool-tabs');
+const tabBar=toolTabs.parentElement;
+const tabsBack=find('tabs-back'),tabsNext=find('tabs-next');
+const tabNames={portals:'Portals',highway:'Highway',conflicts:'Conflicts',chunks:'Chunks',
+  storage:'Storage',beacon:'Beacons',smelting:'Smelting',redstone:'Redstone',frame:'Frames'};
 const workbench=find('workbench');
 const originalHelp=find('help').onclick;
 let activeTool=null;
 
-// Small pixel icons for the menu and the page headings.
+// Small pixel icons for the tabs, menu and page headings.
 const sprites={
   highway:['6aa6ed 394169 c5f6ff 76dbff',[
   '....2112....','....2332....','...211112...','...214312...','..21133112..','..21111112..',
@@ -2016,12 +2096,85 @@ function sprite(id) {
     pixels.map((line,y)=>[...line].map((code,x)=>code==='.'?'':tile(x,y,1,1,'#'+palette[+code-1])).join('')).join('')+'</svg>';
 }
 for(const tool of [portalHome,...toolkit.values()]){
+  const panelId='panel-'+tool.id;
+  const tab=document.createElement('a');
+  tab.id='tab-'+tool.id;
+  tab.href='#'+tool.id;
+  tab.title=tool.title;
+  tab.setAttribute('role','tab');
+  tab.setAttribute('aria-controls',panelId);
+  tab.innerHTML=sprite(tool.icon)+'<span>'+tabNames[tool.id]+'</span>';
+  tab.onclick=event=>{
+    if(tab.getAttribute('aria-selected')==='true'&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
+      event.preventDefault();
+      window.scrollTo(0,0);
+    }
+  };
+  toolTabs.append(tab);
+  if(tool!==portalHome){
+    tool.panel=document.createElement('div');
+    tool.panel.id=panelId;
+    tool.panel.hidden=true;
+    tool.panel.setAttribute('role','tabpanel');
+    tool.panel.setAttribute('aria-labelledby',tab.id);
+    workbench.append(tool.panel);
+  }
   const link=document.createElement('a');
   link.href='#'+tool.id;
   link.innerHTML=sprite(tool.icon)+'<span><strong>'+escapeText(tool.title)+'</strong><small>'+tool.hint+'</small></span>';
   link.onclick=()=>directory.close();
   menu.append(link);
 }
+function updateTabArrows(){
+  tabsBack.disabled=toolTabs.scrollLeft<=1;
+  tabsNext.disabled=toolTabs.scrollWidth-toolTabs.clientWidth-toolTabs.scrollLeft<=1;
+}
+function revealActiveTab(){
+  const tab=toolTabs.querySelector('[aria-selected=true]');
+  if(!tab)return;
+  const left=tab.offsetLeft-toolTabs.scrollLeft;
+  if(left<0||left+tab.offsetWidth>toolTabs.clientWidth){
+    toolTabs.scrollLeft=tab.offsetLeft+(tab.offsetWidth-toolTabs.clientWidth)/2;
+  }
+  updateTabArrows();
+}
+function selectToolTab(id){
+  for(const tab of toolTabs.children){
+    const selected=tab.hash==='#'+id;
+    tab.tabIndex=selected?0:-1;
+    tab.setAttribute('aria-selected',String(selected));
+  }
+  revealActiveTab();
+}
+toolTabs.addEventListener('keydown',event=>{
+  if(event.altKey||event.metaKey||event.ctrlKey||event.shiftKey)return;
+  const tabs=[...toolTabs.children],index=tabs.indexOf(event.target);
+  if(index<0)return;
+  let next;
+  switch(event.key){
+    case 'ArrowLeft':next=(index+tabs.length-1)%tabs.length;break;
+    case 'ArrowRight':next=(index+1)%tabs.length;break;
+    case 'Home':next=0;break;
+    case 'End':next=tabs.length-1;break;
+    case ' ':next=index;break;
+    default:return;
+  }
+  event.preventDefault();
+  tabs[next].focus({preventScroll:true});
+  tabs[next].click();
+});
+function scrollToolTabs(direction){
+  const step=Math.max(1,Math.round(toolTabs.clientWidth/toolTabs.firstElementChild.offsetWidth)-1);
+  toolTabs.scrollBy({left:direction*step*toolTabs.firstElementChild.offsetWidth,
+    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+tabsBack.onclick=()=>scrollToolTabs(-1);
+tabsNext.onclick=()=>scrollToolTabs(1);
+toolTabs.addEventListener('scroll',updateTabArrows,{passive:true});
+new ResizeObserver(()=>{
+  tabsBack.hidden=tabsNext.hidden=toolTabs.scrollWidth<=tabBar.clientWidth+1;
+  revealActiveTab();
+}).observe(tabBar);
 function showTools(){
   directory.showModal();
   directory.scrollTop=0;
@@ -2129,7 +2282,7 @@ function route(initial=false){
   const [id,query]=location.hash.slice(1).split(/\?(.*)/s);
   const tool=toolkit.get(id);
   if(!initial)document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
-  if(activeTool)activeTool.page.hidden=true;
+  if(activeTool)activeTool.panel.hidden=true;
   activeTool=tool;
   find('home').hidden=!!tool;
   workbench.hidden=!tool;
@@ -2147,8 +2300,8 @@ function route(initial=false){
       }
     }
     tool.page??=mountTool(tool);
-    if(!tool.page.isConnected)workbench.append(tool.page);
-    tool.page.hidden=false;
+    if(!tool.page.isConnected)tool.panel.replaceChildren(tool.page);
+    tool.panel.hidden=false;
     syncPicks(tool.page);
     const status=tool.page.querySelector('.setup-status');
     if(query!==undefined||!tool.page.record){
@@ -2158,6 +2311,7 @@ function route(initial=false){
     }
   } else adjustSize();
   document.title=tool?tool.title+' · PortalKit':originalTitle;
+  selectToolTab((tool||portalHome).id);
   for(const link of menu.children){
     if(link.hash==='#'+(tool||portalHome).id)link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
