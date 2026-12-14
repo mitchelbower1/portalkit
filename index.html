@@ -174,7 +174,6 @@ button.pair:hover{background:#ffffff09}
 .share-tools button{flex:1;padding:0 8px}
 #share-feedback{margin:15px 0 0;color:#cee6d3;text-align:center}
 .delete:hover{color:#ffa3a9}
-#places:empty::after{content:'Use Save to bookmark your first portal pair.';display:block;color:var(--lav);font-size:15px;margin:25px 0 2px}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 21px;font-size:15px;color:#f5edff;background:#342a48;border:1px solid #68568e;box-shadow:0 5px 20px #0b0918aa;border-radius:10px;width:max-content;max-width:90%;text-align:center}
 @media(min-width:901px) and (max-height:820px){
   .bar{height:65px}main{padding-top:clamp(19px,3.6vh,34px);padding-bottom:18px}
@@ -271,6 +270,7 @@ button.pair:hover{background:#ffffff09}
 .tool-title p{margin-top:13px;color:#cdc5df;font-size:16px;text-wrap:balance}
 .tool-title .setup-status{color:#dcc3ff;font-size:14px;font-weight:650;margin-top:8px}
 .tool-title .setup-status.error{color:#ffd597}
+.tool-title .setup-status{overflow-wrap:anywhere;unicode-bidi:plaintext}
 .setup-preview{display:flex;align-items:center;gap:15px;padding:10px 9px}
 .setup-preview strong,.setup-preview span{display:block}
 .setup-preview span{color:#d0bbeb;font-size:14px;margin-top:3px;overflow-wrap:anywhere}
@@ -283,7 +283,8 @@ button.pair:hover{background:#ffffff09}
 .card-heading button{min-height:36px;gap:7px;font-size:14px}
 .card-heading .icon{width:16px;height:16px}
 .result-actions{display:flex;align-items:center;gap:9px}
-.result-actions .button{padding:0 11px;white-space:nowrap}
+.result-actions .button{padding:0 11px;white-space:nowrap;box-shadow:none}
+.report{container-type:inline-size}
 .result-actions .share-tool{box-shadow:inset 0 1px #ffffff29,0 2px #512d96}
 .reset-tool:hover{color:var(--lav)}
 .copy-results{background:#3a2c52;color:#e4ccff;border-color:#64488a;box-shadow:none;padding:0 12px}
@@ -342,7 +343,6 @@ fieldset.point{margin:0;padding:12px 15px 16px;border:1px solid #423d58;border-r
 .trip small{font-size:13px;color:#afa8c8}
 
 @media(max-width:445px),(min-width:761px) and (max-width:900px){
-  .result-actions .copy-suffix{display:none}
   .result-actions{gap:7px}
   .result-actions .button{gap:5px;padding:0 9px}
 }
@@ -406,6 +406,38 @@ fieldset.point{margin:0;padding:12px 15px 16px;border:1px solid #423d58;border-r
   .brand{font-size:24px}
   .point-menus{grid-template-columns:1fr;grid-auto-flow:row}
 }
+
+@container (max-width:392px){
+  .report .card-heading{flex-direction:column;align-items:stretch;gap:14px}
+  .result-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .result-actions .button{padding:0 4px;min-height:40px}
+}
+#library{width:min(548px,94%)}
+#library-title{margin-bottom:17px}
+.library-switch{display:flex;gap:4px;background:#131221;border:1px solid #464058;border-radius:10px;padding:4px}
+.library-switch button{flex:1;color:#c7bddb;border:1px solid transparent;border-radius:7px;min-height:39px;font-size:15px;gap:8px;padding:0 5px}
+.library-switch button:hover{color:white;background:#292637}
+.library-switch button[aria-pressed=true]{color:#faf6ff;background:#443064;border-color:#8960bb}
+.library-switch span{font-size:13px;border-radius:5px;padding:1px 6px;background:#ffffff12}
+#storage-note{margin:14px 0}
+#library-warning{color:#ffcc99}
+#search-saved{font-size:16px;height:42px}
+#places .empty-saves{margin:17px 0 0;color:#d9c2ff}
+.pair.saved-setup{display:flex;align-items:center;gap:15px;justify-content:flex-start}
+.saved-setup .sprite{width:33px;height:33px}
+.saved-setup .saved-details{min-width:0;display:block}
+.saved-details strong{margin-bottom:3px;font-weight:720;color:#f9f6ff;unicode-bidi:plaintext}
+.saved-details>span{font-size:14px;color:#d3b4fb}
+.saved-details small{display:block;font-size:14px;color:#c3bed4;font-weight:500;margin-top:4px}
+.save-actions{display:flex;gap:10px;margin-top:20px}
+.save-actions .button{flex:1;padding:0 8px}
+#calculation-preview{margin-bottom:12px}
+@media(max-width:470px){
+  #library{padding:23px 16px}
+  .library-switch button{font-size:14px;gap:6px}
+  .library-switch button:first-child{flex:.78}
+  .pair.saved-setup{gap:12px;padding:10px 7px}
+}
 </style>
 </head>
 <body>
@@ -449,7 +481,7 @@ fieldset.point{margin:0;padding:12px 15px 16px;border:1px solid #423d58;border-r
       </div>
       <nav aria-label="Portal tools">
         <button id="help" class="plain" aria-label="How it works"><svg class="icon" aria-hidden="true"><use href="#book"/></svg><span class="full-help">How it works</span><span class="short-help">Help</span></button>
-        <button id="saved" class="button"><svg class="icon" aria-hidden="true"><use href="#bookmark"/></svg><span>Saved<span class="long"> portals</span></span><span id="count">0</span></button>
+        <button id="saved" class="button" aria-haspopup="dialog" title="Saved portals and calculations"><svg class="icon" aria-hidden="true"><use href="#bookmark"/></svg><span>Saved</span><span id="count">0</span></button>
       </nav>
     </div>
   </header>
@@ -541,7 +573,7 @@ fieldset.point{margin:0;padding:12px 15px 16px;border:1px solid #423d58;border-r
     <p>Going to the Nether divides X and Z by 8. Going back multiplies them by 8. Block coordinates round down, so an Overworld X of −9 gives a Nether X of −2.</p>
     <p>Use the swap arrows to start from the target. Rounding can change the return coordinates. To keep your numbers and switch directions, use either dimension menu.</p>
     <h3>Share a portal</h3>
-    <p>Open <strong>Saved portals</strong>, choose <strong>Share</strong>, then copy the link. It captures the portal as it is now. Editing or deleting your save won’t change a link you already sent. Friends can choose <strong>Save</strong> to keep their own copy.</p>
+    <p>Open <strong>Saved</strong>, select <strong>Portals</strong> and choose <strong>Share</strong>. Editing or deleting your save won’t change a link you already sent. Friends can choose <strong>Save</strong> to keep their own copy.</p>
     <p class="small">Minecraft Wiki · <a href="https://minecraft.wiki/w/Nether_Portal#Portal_search" target="_blank" rel="noopener noreferrer">Portal linking</a> · <a href="https://minecraft.wiki/w/The_Nether#Traits" target="_blank" rel="noopener noreferrer">Nether heights</a></p>
   </dialog>
   <dialog id="paste-dialog" aria-labelledby="paste-title">
@@ -567,9 +599,28 @@ fieldset.point{margin:0;padding:12px 15px 16px;border:1px solid #423d58;border-r
       <button class="button bright">Save portal</button>
     </form>
   </dialog>
+  <dialog id="calculation-dialog" aria-labelledby="calculation-title">
+    <h2 id="calculation-title">Save calculation</h2>
+    <form id="calculation-form">
+      <label for="calculation-name">Calculation name</label>
+      <input autofocus id="calculation-name" maxlength="60" autocomplete="off" required>
+      <div class="entry" id="calculation-preview"></div>
+      <p class="small">Saved in this browser. Your calculation name stays private when you share a link.</p>
+      <div class="save-actions">
+        <button type="submit" class="button bright" id="save-calculation">Save calculation</button>
+        <button type="submit" class="button" id="duplicate-calculation" hidden>Save a copy</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="library" aria-labelledby="library-title">
-    <h2 id="library-title">Saved portals</h2>
+    <h2 id="library-title">Saved</h2>
+    <div class="library-switch" role="group" aria-label="Saved items">
+      <button id="show-portals" aria-pressed="true">Portals <span id="portal-count">0</span></button>
+      <button id="show-calculations" aria-pressed="false">Calculations <span id="calculation-count">0</span></button>
+    </div>
     <p class="small" id="storage-note"></p>
+    <input type="search" id="search-saved" aria-label="Search saved items" autocomplete="off" hidden>
+    <p id="library-warning" role="alert" hidden></p>
     <div id="places"></div>
   </dialog>
   <dialog id="share-dialog" aria-labelledby="share-title">
@@ -1078,7 +1129,7 @@ function loadPortals() {
 }
 let portals = loadPortals();
 function storePortals() {
-  find('count').textContent = portals.length;
+  updateSavedCount();
   try {
     localStorage.setItem(storageKey, JSON.stringify(portals));
     persistent = true;
@@ -1196,63 +1247,6 @@ function showShareDialog({heading,title,label,details,nameOption,info,link}) {
   refreshLink();
   dialog.showModal();
 }
-function renderLibrary() {
-  find('storage-note').textContent = persistent ?
-    'Saved in this browser. Select a portal to load it.' :
-    'Browser storage is unavailable. Changes last until you close or reload this page.';
-  const list = find('places');
-  list.replaceChildren();
-  portals.forEach((place, index) => {
-    const entry = document.createElement('div');
-    entry.className = 'entry';
-    const load = document.createElement('button');
-    load.className = 'pair';
-    const name = pairDetails(load,place);
-    load.onclick = () => {
-      detachLink();
-      goHome();
-      writeFields(place.values);
-      setEdition(place.edition);
-      showWorld(place.from);
-      find('library').close();
-    };
-    const actions = document.createElement('div');
-    actions.className = 'entry-actions';
-    const share = iconButton('share-icon','Share ' + place.name,'share');
-    share.append('Share');
-    share.onclick = () => openShare(place);
-    const remove = iconButton('trash','Remove '+ place.name, 'delete');
-    remove.onclick = () => {
-      if (remove.dataset.confirm !== 'yes') {
-        remove.dataset.confirm = 'yes';
-        remove.setAttribute('aria-label','Confirm removal of '+place.name);
-        remove.title = 'Confirm removal';
-        remove.querySelector('use').setAttribute('href','#tick');
-        name.textContent = 'Remove “'+place.name+'”?';
-        remove.onblur = () => {
-          remove.dataset.confirm = '';
-          remove.setAttribute('aria-label','Remove '+place.name);
-          remove.title = 'Remove '+place.name;
-          remove.querySelector('use').setAttribute('href','#trash');
-          name.textContent = place.name;
-        };
-        remove.focus();
-        return;
-      }
-      portals.splice(index,1);
-      storePortals();
-      renderLibrary();
-    };
-    actions.append(share,remove);
-    entry.append(load,actions);
-    list.append(entry);
-  });
-}
-find('saved').onclick = () => {
-  renderLibrary();
-  find('library').showModal();
-};
-find('count').textContent = portals.length;
 document.fonts.ready.then(adjustSize);
 window.addEventListener('resize',adjustSize);
 
@@ -1849,7 +1843,7 @@ function toolSnapshot(tool,form){
   }
   return {id:tool.id,fields:values,picks};
 }
-function toolLink(snapshot,withNames=true){
+function toolQuery(snapshot,withNames=true){
   const params=new URLSearchParams();
   for(const [key,value] of Object.entries(snapshot.fields)){
     params.set(key,typeof value==='boolean'?Number(value):value??'');
@@ -1864,7 +1858,10 @@ function toolLink(snapshot,withNames=true){
   }
   // Keep the version last so links cut short by chat apps are rejected.
   params.set('v','1');
-  return portalSite+'#'+snapshot.id+'?'+params.toString().replaceAll('%2C',',');
+  return params.toString().replaceAll('%2C',',');
+}
+function toolLink(snapshot,withNames=true){
+  return portalSite+'#'+snapshot.id+'?'+toolQuery(snapshot,withNames);
 }
 function requireLink(ok){
   if(!ok)throw new RangeError('Invalid calculation link');
@@ -1877,8 +1874,8 @@ function linkEdition(value){
   requireLink(value==='java'||value==='bedrock');
   return value;
 }
-function linkParams(query){
-  requireLink(query.length<=maxLinkLength);
+function linkParams(query,local=false){
+  requireLink(local||query.length<=maxLinkLength);
   const params=new URLSearchParams(query);
   function take(key,optional=false){
     const entries=params.getAll(key);
@@ -1901,8 +1898,8 @@ function parsePair(encoded){
   return {name:linkName(parts.slice(6).join(',')),points:[values.slice(0,3),values.slice(3)]};
 }
 // This form stays detached until all parameters and the resulting calculation pass validation.
-function restoreToolForm(tool,form,query){
-  const {take,params}=linkParams(query);
+function restoreToolForm(tool,form,query,local=false){
+  const {take,params}=linkParams(query,local);
   for(const field of form.elements){
     if(!field.name||field.disabled)continue;
     const value=take(field.name);
@@ -1920,13 +1917,13 @@ function restoreToolForm(tool,form,query){
   if(tool.id==='conflicts'){
     const source=take('source',true);
     const rows=params.getAll('pair');
-    requireLink(rows.length>0&&rows.length<=maxSharedPairs);
+    requireLink(rows.length>0&&(local||rows.length<=maxSharedPairs));
     const pairs=rows.map(parsePair);
     params.delete('pair');
     form.loadedVersion=source===null?null:linkEdition(source);
     form.nextPair=0;
     for(const pair of pairs)addConflictPair(form,pair);
-    form.querySelector('.net-source').textContent=qty(pairs.length,'shared pair')+'. Loading your saved portals replaces this list.';
+    form.querySelector('.net-source').textContent=qty(pairs.length,local?'saved pair':'shared pair')+'. Loading your saved portals replaces this list.';
   }else{
     const data=readForm(form);
     for(const select of form.querySelectorAll('.point-pick')){
@@ -1942,22 +1939,31 @@ function restoreToolForm(tool,form,query){
   }
   requireLink(params.keys().next().done);
 }
+function calculationSummary(snapshot,output){
+  const value=output.querySelector('.answer strong').textContent;
+  return snapshot.pairs?
+    rules[snapshot.fields.version].name+' · '+qty(snapshot.pairs.length,'portal pair')+' · '+value:
+    output.querySelector('.answer span').textContent+' · '+value;
+}
+function calculationPreview(tool,summary){
+  const details=document.createElement('div');
+  details.className='setup-preview';
+  details.innerHTML=sprite(tool.icon)+'<div><strong></strong><span></span></div>';
+  details.querySelector('strong').textContent=tool.title;
+  details.querySelector('span').textContent=summary;
+  return details;
+}
 function shareTool(tool,form,output){
   const snapshot=toolSnapshot(tool,form);
   const names=snapshot.pairs||Object.values(snapshot.picks);
   const hasNames=names.some(p=>p.name);
   if(snapshot.pairs?.length>maxSharedPairs||toolLink(snapshot).length>maxLinkLength){
-    notify('This network is too large for one link. Share it in smaller groups.');
+    const message='This network is too large for one link. Share it in smaller groups.';
+    if(find('library').open)libraryWarning(message);
+    else notify(message);
     return;
   }
-  const details=document.createElement('div');
-  details.className='setup-preview';
-  details.innerHTML=sprite(tool.icon)+'<div><strong></strong><span></span></div>';
-  details.querySelector('strong').textContent=tool.title;
-  const value=output.querySelector('.answer strong').textContent;
-  details.querySelector('span').textContent=snapshot.pairs?
-    rules[snapshot.fields.version].name+' · '+qty(snapshot.pairs.length,'portal pair')+' · '+value:
-    output.querySelector('.answer span').textContent+' · '+value;
+  const details=calculationPreview(tool,calculationSummary(snapshot,output));
   showShareDialog({
     heading:'Share calculation',title:tool.title+' · PortalKit',label:'Calculation link',details,
     nameOption:hasNames?(names.length===1?'Include portal name':'Include portal names'):'',
@@ -2029,11 +2035,11 @@ directory.addEventListener('close',()=>{
 find('help').onclick=()=>{
   if(!activeTool)return originalHelp();
   find('tool-guide-title').textContent=activeTool.title;
-  find('tool-guide-content').innerHTML='<p>'+escapeText(activeTool.help)+'</p><p><a target="_blank" rel="noopener noreferrer" href="https://minecraft.wiki/w/'+activeTool.wiki+'">Read more on Minecraft Wiki ↗</a></p>';
+  find('tool-guide-content').innerHTML='<p>'+escapeText(activeTool.help)+'</p><p>Choose <strong>Save</strong> beside the results. Open <strong>Saved → Calculations</strong> to load or share it later.</p><p><a target="_blank" rel="noopener noreferrer" href="https://minecraft.wiki/w/'+activeTool.wiki+'">Read more on Minecraft Wiki ↗</a></p>';
   find('tool-guide').showModal();
 };
 
-function mountTool(tool,query=null) {
+function mountTool(tool,query=null,record=null) {
   const page=document.createElement('section');
   page.className='utility';
   page.innerHTML=`<div class="tool-title">
@@ -2049,7 +2055,8 @@ function mountTool(tool,query=null) {
       <div class="card tool-card report">
         <div class="card-heading"><h2>Results</h2>
           <div class="result-actions">
-            <button class="button copy-results" aria-label="Copy results">${toolIcon('copy-icon')}<span>Copy<span class="copy-suffix"> results</span></span></button>
+            <button class="button copy-results" aria-label="Copy results">${toolIcon('copy-icon')} Copy</button>
+            <button class="button save-tool" aria-haspopup="dialog" aria-label="Save calculation">${toolIcon('bookmark')} Save</button>
             <button class="button bright share-tool" aria-haspopup="dialog">${toolIcon('share-icon')} Share</button>
           </div></div>
         <div class="results" aria-live="polite" aria-atomic="true"></div>
@@ -2058,23 +2065,18 @@ function mountTool(tool,query=null) {
   const form=page.querySelector('form');
   const output=page.querySelector('.results');
   const copy=page.querySelector('.copy-results');
+  const save=page.querySelector('.save-tool');
   const share=page.querySelector('.share-tool');
-  const status=page.querySelector('.setup-status');
   function draw(){
-    if(page.isConnected&&!status.hidden){
-      status.hidden=true;
-      if(location.hash.startsWith('#'+tool.id+'?')){
-        try{history.replaceState(null,'','#'+tool.id);}catch{}
-      }
-    }
+    if(page.isConnected)setSavedStatus(tool,page,page.record,true);
     form.querySelectorAll('[aria-invalid="true"]').forEach(el=>el.removeAttribute('aria-invalid'));
     try {
       output.innerHTML=tool.run(readForm(form),form);
-      copy.disabled=share.disabled=false;
+      copy.disabled=save.disabled=share.disabled=false;
     } catch(error) {
       if(!(error instanceof RangeError)) throw error;
       output.innerHTML=notice(escapeText(error.message),true);
-      copy.disabled=share.disabled=true;
+      copy.disabled=save.disabled=share.disabled=true;
     }
   }
   form.onsubmit=e=>e.preventDefault();
@@ -2086,6 +2088,7 @@ function mountTool(tool,query=null) {
   });
   addPointPaste(form,draw);
   page.querySelector('.reset-tool').onclick=()=>{
+    page.record=null;
     form.reset();
     form.querySelectorAll('fieldset[data-point]').forEach(manualPoint);
     form.querySelectorAll('.point-pick').forEach(select=>select.sharedPoint=null);
@@ -2093,6 +2096,7 @@ function mountTool(tool,query=null) {
     tool.reset?.(form);
     draw();
   };
+  save.onclick=()=>openCalculationSave(tool,page,form,output);
   share.onclick=()=>shareTool(tool,form,output);
   copy.onclick=async()=>{
     const lines=[tool.title];
@@ -2114,9 +2118,10 @@ function mountTool(tool,query=null) {
     }
   };
   tool.mount?.(form,draw,query!==null);
-  if(query!==null)restoreToolForm(tool,form,query);
+  if(query!==null)restoreToolForm(tool,form,query,!!record);
   draw();
   if(query!==null)requireLink(!share.disabled);
+  if(record)setSavedStatus(tool,page,record,false);
   return page;
 }
 
@@ -2146,9 +2151,11 @@ function route(initial=false){
     tool.page.hidden=false;
     syncPicks(tool.page);
     const status=tool.page.querySelector('.setup-status');
-    status.hidden=query===undefined;
-    status.classList.toggle('error',invalid);
-    status.textContent=invalid?'This link is incomplete or invalid. Showing your own setup. Ask for a new link.':'Shared calculation · You can edit your copy.';
+    if(query!==undefined||!tool.page.record){
+      status.hidden=query===undefined;
+      status.classList.toggle('error',invalid);
+      status.textContent=invalid?'This link is incomplete or invalid. Showing your own setup. Ask for a new link.':'Shared calculation · You can edit your copy.';
+    }
   } else adjustSize();
   document.title=tool?tool.title+' · PortalKit':originalTitle;
   for(const link of menu.children){
@@ -2165,6 +2172,253 @@ function goHome(){
 }
 find('library').addEventListener('close',()=>{if(activeTool)syncPicks(activeTool.page);});
 window.addEventListener('hashchange',()=>route());
+
+// Calculations have a separate storage key so portal libraries keep their original format.
+const calculationKey='portalkit.calculations.v1';
+function createCalculationStore(storage,tools){
+  let list=[],persistent=true;
+  function refresh(){
+    if(!persistent)return;
+    try{
+      const data=JSON.parse(storage().getItem(calculationKey)??'[]');
+      if(!Array.isArray(data))throw new TypeError('Invalid calculation list');
+      list=data.filter(item=>item&&typeof item.id==='string'&&item.id&&
+        tools.has(item.tool)&&typeof item.name==='string'&&item.name.trim()&&item.name.length<=60&&
+        typeof item.summary==='string'&&typeof item.query==='string'&&item.query);
+    }catch{persistent=false;}
+  }
+  function commit(next){
+    list=next;
+    if(!persistent)return;
+    try{storage().setItem(calculationKey,JSON.stringify(list));}
+    catch{persistent=false;}
+  }
+  function current(record){
+    return list.some(item=>item.id===record.id&&item.tool===record.tool&&
+      item.name===record.name&&item.query===record.query);
+  }
+  function save(name,tool,query,summary,previous=null){
+    refresh();
+    if(previous&&!current(previous))return null;
+    const id=previous?.id??(crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2));
+    const record={id,name,tool,query,summary};
+    commit([record,...list.filter(item=>item.id!==id)]);
+    return record;
+  }
+  function remove(record){
+    refresh();
+    if(!current(record))return false;
+    commit(list.filter(item=>item.id!==record.id));
+    return true;
+  }
+  refresh();
+  return {refresh,save,remove,current,get items(){return list;},get persistent(){return persistent;}};
+}
+
+const calculations=createCalculationStore(()=>localStorage,toolkit);
+const library=find('library');
+const searchSaved=find('search-saved');
+let showingCalculations=false;
+function updateSavedCount(){
+  find('count').textContent=portals.length+calculations.items.length;
+  find('portal-count').textContent=portals.length;
+  find('calculation-count').textContent=calculations.items.length;
+}
+function setSavedStatus(tool,page,record,edited){
+  if(page.isConnected&&activeTool===tool&&location.hash.startsWith('#'+tool.id+'?')){
+    try{history.replaceState(null,'','#'+tool.id);}catch{}
+  }
+  page.record=record||null;
+  const status=page.querySelector('.setup-status');
+  status.hidden=!record;
+  status.classList.remove('error');
+  status.textContent=record?(edited?'Unsaved changes · ':'Saved · ')+record.name:'';
+}
+function openCalculationSave(tool,page,form,output){
+  const dialog=find('calculation-dialog');
+  const input=find('calculation-name');
+  const snapshot=toolSnapshot(tool,form);
+  const query=toolQuery(snapshot);
+  const summary=calculationSummary(snapshot,output);
+  const previous=page.record;
+  find('calculation-title').textContent=previous?'Update calculation':'Save calculation';
+  find('save-calculation').textContent=previous?'Save changes':'Save calculation';
+  find('duplicate-calculation').hidden=!previous;
+  find('calculation-preview').replaceChildren(calculationPreview(tool,summary));
+  input.placeholder=tool.title;
+  input.value=previous?.name||'';
+  input.setCustomValidity('');
+  input.oninput=()=>input.setCustomValidity('');
+  find('calculation-form').onsubmit=e=>{
+    e.preventDefault();
+    const name=input.value.trim();
+    if(!name){
+      input.setCustomValidity('Enter a calculation name.');
+      input.reportValidity();
+      return;
+    }
+    const replace=e.submitter===find('duplicate-calculation')?null:previous;
+    const record=calculations.save(name,tool.id,query,summary,replace);
+    if(!record){
+      dialog.close();
+      setSavedStatus(tool,page,null,false);
+      updateSavedCount();
+      notify('This save changed in another tab. Save again to keep your version separately.');
+      return;
+    }
+    setSavedStatus(tool,page,record,false);
+    updateSavedCount();
+    dialog.close();
+    notify(calculations.persistent?(replace?'Calculation updated':'Calculation saved'):
+      'Browser storage unavailable. This change lasts only until you close or reload the page.');
+  };
+  dialog.showModal();
+  input.select();
+}
+function libraryWarning(message){
+  const warning=find('library-warning');
+  warning.textContent=message;
+  warning.hidden=!message;
+  if(message)warning.scrollIntoView({block:'nearest'});
+}
+function useCalculation(record,share){
+  const tool=toolkit.get(record.tool);
+  let page;
+  try{
+    page=mountTool(tool,record.query,record);
+  }catch(error){
+    if(!(error instanceof RangeError))throw error;
+    libraryWarning('This calculation could not be restored. Your other saves are unchanged.');
+    return;
+  }
+  // Sharing from the library never changes an open calculator or its unsaved edits.
+  if(share){
+    shareTool(tool,page.querySelector('form'),page.querySelector('.results'));
+    return;
+  }
+  library.close();
+  tool.page?.remove();
+  tool.page=page;
+  if(location.hash!=='#'+tool.id){
+    try{history.pushState(null,'','#'+tool.id);}
+    catch{location.hash=tool.id;return;}
+  }
+  route();
+}
+function usePortal(place){
+  detachLink();
+  goHome();
+  writeFields(place.values);
+  setEdition(place.edition);
+  showWorld(place.from);
+  library.close();
+}
+function removeSaved(item,isCalculation){
+  if(isCalculation){
+    const removed=calculations.remove(item);
+    refreshCalculationPages();
+    renderLibrary();
+    if(!removed)libraryWarning('This calculation changed in another tab. Check the updated list.');
+  }else{
+    const index=portals.indexOf(item);
+    if(index<0)return;
+    portals.splice(index,1);
+    storePortals();
+    renderLibrary();
+  }
+}
+function savedEntry(item,isCalculation){
+  const entry=document.createElement('div');
+  entry.className='entry';
+  const load=document.createElement('button');
+  load.className='pair';
+  let name;
+  if(isCalculation){
+    const tool=toolkit.get(item.tool);
+    load.classList.add('saved-setup');
+    load.innerHTML=sprite(tool.icon)+'<span class="saved-details"><strong></strong><span></span><small></small></span>';
+    name=load.querySelector('strong');
+    name.textContent=item.name;
+    load.querySelector('.saved-details>span').textContent=tool.title;
+    load.querySelector('small').textContent=item.summary;
+  }else name=pairDetails(load,item);
+  load.onclick=()=>isCalculation?useCalculation(item,false):usePortal(item);
+  const actions=document.createElement('div');
+  actions.className='entry-actions';
+  const share=iconButton('share-icon','Share '+item.name,'share');
+  share.append('Share');
+  share.onclick=()=>isCalculation?useCalculation(item,true):openShare(item);
+  const remove=iconButton('trash','Remove '+item.name,'delete');
+  function confirmRemoval(armed){
+    remove.dataset.confirm=armed?'yes':'';
+    remove.setAttribute('aria-label',(armed?'Confirm removal of ':'Remove ')+item.name);
+    remove.title=armed?'Confirm removal':'Remove '+item.name;
+    remove.querySelector('use').setAttribute('href',armed?'#tick':'#trash');
+    name.textContent=armed?'Remove “'+item.name+'”?':item.name;
+  }
+  remove.onclick=()=>{
+    if(remove.dataset.confirm==='yes')return removeSaved(item,isCalculation);
+    confirmRemoval(true);
+    remove.focus();
+  };
+  remove.onblur=()=>confirmRemoval(false);
+  actions.append(share,remove);
+  entry.append(load,actions);
+  return entry;
+}
+function renderLibrary(){
+  updateSavedCount();
+  libraryWarning('');
+  const isCalc=showingCalculations;
+  find('show-portals').setAttribute('aria-pressed',String(!isCalc));
+  find('show-calculations').setAttribute('aria-pressed',String(isCalc));
+  const items=isCalc?calculations.items:portals;
+  const available=isCalc?calculations.persistent:persistent;
+  find('storage-note').textContent=available?
+    'Saved in this browser. Select '+(isCalc?'a calculation':'a portal')+' to open it.':
+    'Browser storage is unavailable. Changes last until you close or reload this page.';
+  searchSaved.hidden=items.length<5&&!searchSaved.value;
+  searchSaved.placeholder=isCalc?'Search by name or tool':'Search by name or edition';
+  const term=searchSaved.value.toLowerCase().trim();
+  const list=find('places');
+  const matches=items.filter(item=>(item.name+' '+(isCalc?toolkit.get(item.tool).title:rules[item.edition].name)).toLowerCase().includes(term));
+  list.replaceChildren(...matches.map(item=>savedEntry(item,isCalc)));
+  if(!matches.length){
+    const empty=document.createElement('p');
+    empty.className='empty-saves';
+    empty.textContent=term?'No matches. Try another name.':isCalc?
+      'Choose Save beside a tool’s results to keep your first calculation.':'Use Save in the portal calculator to bookmark your first pair.';
+    list.append(empty);
+  }
+}
+function showLibrarySection(calcs){
+  showingCalculations=calcs;
+  searchSaved.value='';
+  renderLibrary();
+  library.scrollTop=0;
+}
+function refreshCalculationPages(){
+  for(const tool of toolkit.values()){
+    if(tool.page?.record&&!calculations.current(tool.page.record))setSavedStatus(tool,tool.page,null,false);
+  }
+  updateSavedCount();
+}
+find('show-portals').onclick=()=>showLibrarySection(false);
+find('show-calculations').onclick=()=>showLibrarySection(true);
+searchSaved.oninput=renderLibrary;
+find('saved').onclick=()=>{
+  calculations.refresh();
+  refreshCalculationPages();
+  showLibrarySection(!!activeTool||(!portals.length&&calculations.items.length>0));
+  library.showModal();
+};
+window.addEventListener('storage',event=>{
+  if(event.key!==calculationKey&&event.key!==null)return;
+  calculations.refresh();
+  refreshCalculationPages();
+  if(library.open&&showingCalculations)renderLibrary();
+});
+updateSavedCount();
 route(true);
 
   </script>
